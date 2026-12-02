@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#121311">
+<title>Tag Scan</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ============================================================= HOME ===== -->
+<section id="view-home" class="view">
+  <header class="bar">
+    <h1>Tag Scan</h1>
+    <span id="queueBadge" class="badge" hidden></span>
+  </header>
+
+  <div class="pad">
+    <div id="homeNotice" class="notice" hidden></div>
+
+    <div class="field">
+      <label for="who">Scanned by</label>
+      <input id="who" autocomplete="off" placeholder="Name">
+    </div>
+
+    <div class="field">
+      <label for="locPick">Bound for / stored at</label>
+      <select id="locPick">
+        <option value="">Assign later</option>
+      </select>
+      <p class="hint" id="locHint">You can also scan a location placard at any time, or set this at review.</p>
+    </div>
+
+    <button id="startBtn" class="primary">Start scanning</button>
+
+    <div class="rule"></div>
+
+    <div class="field">
+      <label for="lookup">Where is a tag?</label>
+      <div class="row">
+        <input id="lookup" inputmode="numeric" maxlength="5" placeholder="Five digits">
+        <button id="lookupBtn" class="ghost narrow">Find</button>
+      </div>
+      <p class="hint" id="lookupResult"></p>
+    </div>
+
+    <div id="queuePanel" hidden>
+      <div class="rule"></div>
+      <h2>Waiting to upload</h2>
+      <div id="queueList" class="list"></div>
+      <button id="flushBtn" class="ghost">Upload now</button>
+      <p class="hint" id="flushResult"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= SCAN ===== -->
+<section id="view-scan" class="view" hidden>
+  <div class="stage">
+    <video id="vid" playsinline muted></video>
+    <div class="retic" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <div class="hud">
+      <div class="counter"><b id="count">0</b><small>recorded</small></div>
+      <div class="binchip" id="binChip">no location</div>
+    </div>
+    <div class="lastread" id="lastRead"><em>Ready</em>Point at a tag</div>
+  </div>
+
+  <div class="controls">
+    <button id="torchBtn" class="ghost" hidden>Light</button>
+    <button id="keypadBtn" class="ghost">Keypad</button>
+    <button id="endBtn" class="danger">End session</button>
+  </div>
+
+  <div id="keypadWrap" class="row pad-x" hidden>
+    <input id="keypadVal" inputmode="numeric" maxlength="5" placeholder="Five-digit tag">
+    <button id="keypadAdd" class="ghost narrow">Add</button>
+  </div>
+
+  <div id="scanLog" class="list grow"></div>
+  <p class="hint pad-x" id="scanStatus"></p>
+</section>
+
+<!-- =========================================================== REVIEW ===== -->
+<section id="view-review" class="view" hidden>
+  <header class="bar">
+    <h1>Review</h1>
+  </header>
+
+  <div class="pad">
+    <p class="sub" id="reviewSummary"></p>
+
+    <div id="reviewWarn" class="notice warn" hidden></div>
+
+    <div class="field">
+      <label for="reviewLoc">Location for this batch</label>
+      <select id="reviewLoc"></select>
+      <p class="hint" id="reviewLocHint"></p>
+    </div>
+
+    <div class="scroller">
+      <table id="reviewTable"></table>
+    </div>
+
+    <button id="acceptBtn" class="primary">Accept and upload</button>
+    <button id="backBtn" class="ghost">Keep scanning</button>
+    <p class="hint" id="reviewStatus"></p>
+  </div>
+</section>
+
+<script type="module" src="js/app.js"></script>
+<script>
+// Registered outside the module so a service-worker failure can never stop the
+// app loading. Relative path keeps the scope correct under a project subpath.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {
+      /* no offline cache; the app still works online */
+    });
+  });
+}
+</script>
+</body>
+</html>
