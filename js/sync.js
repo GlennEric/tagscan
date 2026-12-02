@@ -11,12 +11,25 @@
 import { CONFIG } from './config.js';
 import * as store from './store.js';
 
+/**
+ * Build a GET url with the shared token attached. The read actions are gated
+ * server-side, so without this they return "bad token".
+ */
+function url_(action, extra) {
+  return (
+    CONFIG.endpoint +
+    '?action=' + encodeURIComponent(action) +
+    '&token=' + encodeURIComponent(CONFIG.token) +
+    (extra || '')
+  );
+}
+
 /** Does the server answer at all? Doubles as the "am I at the shop?" hint. */
 export async function reachable(timeoutMs = 4000) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(CONFIG.endpoint + '?action=ping', {
+    const res = await fetch(url_('ping'), {
       method: 'GET',
       signal: ctrl.signal,
       redirect: 'follow',
@@ -32,7 +45,7 @@ export async function reachable(timeoutMs = 4000) {
 /** Pull the location catalog. Cached, so a dead network keeps the last list. */
 export async function refreshLocations() {
   try {
-    const res = await fetch(CONFIG.endpoint + '?action=locations', { redirect: 'follow' });
+    const res = await fetch(url_('locations'), { redirect: 'follow' });
     if (!res.ok) return null;
     const body = await res.json();
     if (body && Array.isArray(body.locations)) {
@@ -147,10 +160,7 @@ export async function flushQueue(onProgress = null) {
 /** Ask the server where one tag is now. Needs a connection; returns null without. */
 export async function lookupTag(tag) {
   try {
-    const res = await fetch(
-      CONFIG.endpoint + '?action=where&tag=' + encodeURIComponent(tag),
-      { redirect: 'follow' },
-    );
+    const res = await fetch(url_('where', '&tag=' + encodeURIComponent(tag)), { redirect: 'follow' });
     if (!res.ok) return null;
     const body = await res.json();
     return body && body.ok ? body : null;
